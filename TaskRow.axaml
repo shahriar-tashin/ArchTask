@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:m="using:ArchTask.Models"
+             x:Class="ArchTask.TaskRow"
+             x:DataType="m:TaskItem">
+  <UserControl.Styles>
+    <!-- No sub-tasks: keep the button's space but make it invisible and unclickable -->
+    <Style Selector="Button.expander.empty">
+      <Setter Property="Opacity" Value="0"/>
+      <Setter Property="IsHitTestVisible" Value="False"/>
+    </Style>
+  </UserControl.Styles>
+
+  <DockPanel x:Name="RowRoot" Margin="0,2">
+
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
+      <Button Classes="icon" Click="OnAddSubTask" IsVisible="{Binding CanAddSubTask}" ToolTip.Tip="Add sub-task">
+        <Path Data="M8,2 L8,14 M2,8 L14,8" Stroke="#9a9a9a" StrokeThickness="1.6"
+              StrokeLineCap="Round" Width="16" Height="16"/>
+      </Button>
+      <Button x:Name="EditButton" Classes="icon" Click="OnEdit" Focusable="False"
+              PointerCaptureLost="OnEditCaptureLost" ToolTip.Tip="Rename / save">
+        <Path Data="M2.5,13.5 L3.2,10.2 L10.5,2.9 L13.1,5.5 L5.8,12.8 Z M9,4.4 L11.6,7"
+              Stroke="#9a9a9a" StrokeThickness="1.4" StrokeLineCap="Round" StrokeJoin="Round"
+              Width="16" Height="16"/>
+      </Button>
+      <Button Classes="icon" Click="OnDelete" Focusable="False" ToolTip.Tip="Delete">
+        <Path Data="M2.5,4 L13.5,4 M6,4 L6,2.5 L10,2.5 L10,4 M4,4 L5,13.5 L11,13.5 L12,4"
+              Stroke="#9a9a9a" StrokeThickness="1.4" StrokeLineCap="Round" StrokeJoin="Round"
+              Width="16" Height="16"/>
+      </Button>
+      
+    </StackPanel>
+
+    <Button Classes="icon expander" Classes.empty="{Binding !HasSubTasks}" Click="OnToggleExpand" ToolTip.Tip="Collapse / expand">
+        <Path Classes="chev" Classes.collapsed="{Binding !IsExpanded}" Data="M3,6 L8,11 L13,6"
+              Stroke="#9a9a9a" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round"
+              Width="16" Height="16" RenderTransformOrigin="50%,50%"/>
+    </Button>
+
+        <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsDone}" VerticalAlignment="Center" Margin="8,0,0,0" />
+
+    <!-- Press and drag on the title to reorder -->
+    <Grid x:Name="TitleArea" ColumnDefinitions="Auto,Auto,*" Background="Transparent"
+          VerticalAlignment="Center"
+          PointerPressed="OnTitlePressed" PointerMoved="OnTitleMoved"
+          PointerReleased="OnTitleReleased" PointerCaptureLost="OnTitleCaptureLost">
+
+      <TextBlock Grid.Column="0" Margin="2,0,0,0" Text="{Binding Title}" Classes.done="{Binding IsDone}"
+                 VerticalAlignment="Center"/>
+      <TextBlock Grid.Column="1" Margin="8,0,0,0" Text="{Binding ProgressText}"
+                 IsVisible="{Binding HasSubTasks}" Foreground="#7a7a7a" FontSize="12"
+                 VerticalAlignment="Center"/>
+
+      <!-- Replaces the title while renaming -->
+      <TextBox x:Name="EditBox" Grid.ColumnSpan="3" IsVisible="{Binding IsEditing}"
+               KeyDown="OnEditKeyDown" LostFocus="OnEditLostFocus" Opacity="100" Background="#101010" />
+    </Grid>
+
+  </DockPanel>
+</UserControl>
